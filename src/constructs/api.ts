@@ -32,7 +32,7 @@ export interface ApiProps extends Omit<HttpApiProps, 'createDefaultStage'> {
    * Central monitoring construct that can be used to
    * add monitoring for this construct
    */
-  readonly monitor: Monitoring;
+  readonly monitor?: Monitoring;
 
   /**
    * Required if any of the routes target a resource within a VPC
@@ -103,8 +103,10 @@ export class Api extends HttpApi implements IConnectable {
         securityGroups: this.connections.securityGroups,
       });
     }
-    const apiMonitor = new ApiMonitor('ApiMonitor', this);
-    props.monitor.addDashboardSegment(apiMonitor);
+    if (props.monitor) {
+      const apiMonitor = new ApiMonitor('ApiMonitor', this);
+      props.monitor.addDashboardSegment(apiMonitor);
+    }
   }
 
   /**

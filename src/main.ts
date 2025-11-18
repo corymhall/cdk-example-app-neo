@@ -36,8 +36,11 @@ const env: Environment = {
 // ---------------------Monitoring Stack------------------------------
 // -------------------------------------------------------------------
 // This is separate from the other stacks to avoid circular dependencies
-const monitoringStack = new Stack(app, `MonitoringStack-${envName}`, { env });
-const monitor = new Monitoring(monitoringStack, 'Monitoring');
+let monitor: Monitoring | undefined = undefined;
+if (envName === 'dev') {
+  const monitoringStack = new Stack(app, `MonitoringStack-${envName}`, { env });
+  monitor = new Monitoring(monitoringStack, 'Monitoring');
+}
 
 // -------------------------------------------------------------------
 // -------------------------Data Stack-------------------------------

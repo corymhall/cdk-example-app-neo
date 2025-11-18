@@ -4,7 +4,7 @@ import { Monitoring } from '../constructs/monitoring';
 import { DynamoDBMonitor } from '../constructs/monitoring/dynamodb';
 
 export interface DataProps {
-  readonly monitor: Monitoring;
+  readonly monitor?: Monitoring;
 }
 
 export class Data extends Table {
@@ -16,7 +16,9 @@ export class Data extends Table {
       },
       billingMode: BillingMode.PAY_PER_REQUEST,
     });
-    const tableMonitor = new DynamoDBMonitor('PostsTable', this);
-    props.monitor.addDashboardSegment(tableMonitor);
+    if (props.monitor) {
+      const tableMonitor = new DynamoDBMonitor('PostsTable', this);
+      props.monitor.addDashboardSegment(tableMonitor);
+    }
   }
 }

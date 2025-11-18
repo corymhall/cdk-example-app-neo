@@ -1,3 +1,4 @@
+import { Stack } from 'aws-cdk-lib';
 import {
   DynamicDashboardFactory,
   IDynamicDashboardSegment,
@@ -49,8 +50,10 @@ export class Monitoring extends Construct {
   private readonly factory: DynamicDashboardFactory;
   constructor(scope: Construct, id: string) {
     super(scope, id);
+    const region = Stack.of(this).region;
+    const prefix = region === 'us-east-2' ? '' : '-stg';
     this.factory = new DynamicDashboardFactory(this, 'DynamicDashboards', {
-      dashboardNamePrefix: DASH_NAME_PREFIX,
+      dashboardNamePrefix: DASH_NAME_PREFIX + prefix,
       dashboardConfigs: [
         {
           name: 'Infrastructure',

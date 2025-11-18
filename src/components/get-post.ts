@@ -32,7 +32,7 @@ export interface GetPostProps {
    * Central monitoring construct that can be used to
    * add monitoring for this construct
    */
-  readonly monitor: Monitoring;
+  readonly monitor?: Monitoring;
 }
 
 /**
@@ -55,30 +55,33 @@ export class GetPost extends Construct {
       path: '/posts/{id}',
       methods: [HttpMethod.GET],
     });
-    const ecsMonitor = new EcsMonitor('GetPost', app.service);
+    if (props.monitor) {
+      const ecsMonitor = new EcsMonitor('GetPost', app.service);
 
-    /**
-     * Add specific component level metrics
-     * including metrics that are emitted by the application
-     *
-     * Depending on the metric I might also want to add alarms
-     */
-    ecsMonitor.addComponentMetric(
-      new Metric({
-        metricName: 'getItemSuccess',
-        dimensionsMap: {
-          service: 'GetPost',
-        },
-        namespace: 'blogApp',
-      }),
-      new Metric({
-        metricName: 'getItemFailure',
-        dimensionsMap: {
-          service: 'GetItem',
-        },
-        namespace: 'blogApp',
-      }),
-    );
+      /**
+       * Add specific component level metrics
+       * including metrics that are emitted by the application
+       *
+       * Depending on the metric I might also want to add alarms
+       */
+      ecsMonitor.addComponentMetric(
+        new Metric({
+          metricName: 'getItemSuccess',
+          dimensionsMap: {
+            service: 'GetPost',
+          },
+          namespace: 'blogApp',
+        }),
+        new Metric({
+          metricName: 'getItemFailure',
+          dimensionsMap: {
+            service: 'GetItem',
+          },
+          namespace: 'blogApp',
+        }),
+      );
+      props.monitor.addDashboardSegment(ecsMonitor);
+    }
 
     /**
      * For scaling I would really need to know the specific attributes of this service
@@ -95,6 +98,5 @@ export class GetPost extends Construct {
     scaling.scaleOnCpuUtilization('CpuScaling', {
       targetUtilizationPercent: 60,
     });
-    props.monitor.addDashboardSegment(ecsMonitor);
   }
 }
