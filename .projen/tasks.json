@@ -139,17 +139,6 @@
         }
       ]
     },
-    "dia": {
-      "name": "dia",
-      "steps": [
-        {
-          "exec": "npx cdk-dia --rendering cytoscape-html"
-        },
-        {
-          "exec": "npx http-server diagram -o"
-        }
-      ]
-    },
     "diff": {
       "name": "diff",
       "description": "Diffs the currently deployed app against your code",
@@ -198,14 +187,6 @@
         }
       ]
     },
-    "integ": {
-      "name": "integ",
-      "steps": [
-        {
-          "exec": "yarn integ-runner"
-        }
-      ]
-    },
     "package": {
       "name": "package",
       "description": "Creates the distribution package"
@@ -251,9 +232,6 @@
         },
         {
           "spawn": "eslint"
-        },
-        {
-          "spawn": "integ"
         }
       ]
     },

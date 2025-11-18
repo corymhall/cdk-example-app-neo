@@ -49,7 +49,6 @@ junit.xml
 /cdk.out/
 .cdk.staging/
 .parcel-cache/
-cdk-integ.out**
 !/src/posts/create-function.ts
 !/src/posts/get-post.ts
 !/src/posts/get-post.server.ts

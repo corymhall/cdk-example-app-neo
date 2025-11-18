@@ -4,6 +4,11 @@
     "us-east-2b",
     "us-east-2c"
   ],
+  "availability-zones:account=616138583583:region=us-east-2": [
+    "us-east-2a",
+    "us-east-2b",
+    "us-east-2c"
+  ],
   "availability-zones:account=580348834564:region=us-west-2": [
     "us-west-2a",
     "us-west-2b",

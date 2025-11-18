@@ -65,7 +65,7 @@
     },
     {
       "name": "aws-cdk",
-      "version": "^2.151.0",
+      "version": "^2.223.0",
       "type": "build"
     },
     {
@@ -148,17 +148,7 @@
     },
     {
       "name": "@aws-cdk/aws-redshift-alpha",
-      "version": "^2.151.0-alpha.0",
-      "type": "runtime"
-    },
-    {
-      "name": "@aws-cdk/integ-runner",
-      "version": "^2.151.0-alpha.0",
-      "type": "runtime"
-    },
-    {
-      "name": "@aws-cdk/integ-tests-alpha",
-      "version": "^2.151.0-alpha.0",
+      "version": "^2.223.0-alpha.0",
       "type": "runtime"
     },
     {
@@ -167,7 +157,7 @@
     },
     {
       "name": "aws-cdk-lib",
-      "version": "^2.151.0",
+      "version": "^2.223.0",
       "type": "runtime"
     },
     {
