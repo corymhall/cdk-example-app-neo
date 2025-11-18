@@ -124,7 +124,7 @@
           "spawn": "compile"
         },
         {
-          "exec": "npx cdk deploy --profile sandbox --method=direct --require-approval=never",
+          "exec": "npx cdk deploy --method=direct --require-approval=never",
           "receiveArgs": true
         }
       ]

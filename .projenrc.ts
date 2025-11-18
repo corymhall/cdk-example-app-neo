@@ -64,7 +64,7 @@ const project = new awscdk.AwsCdkTypeScriptApp({
     },
   },
   context: {
-    '@aws-cdk/core:target-partitions': 'aws',
+    '@aws-cdk/core:target-partitions': ['aws'],
     '@aws-cdk/aws-signer:signingProfileNamePassedToCfn': true,
     '@aws-cdk/core:newStyleStackSynthesis': true,
     '@aws-cdk/core:stackRelativeExports': true,
@@ -188,7 +188,7 @@ project.addTask('deploy', {
       spawn: project.compileTask.name,
     },
     {
-      exec: 'npx cdk deploy --profile sandbox --method=direct --require-approval=never',
+      exec: 'npx cdk deploy --method=direct --require-approval=never',
       receiveArgs: true,
     },
   ],

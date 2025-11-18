@@ -1,12 +1,10 @@
-// import { CfnGuardValidator } from '@cdklabs/cdk-validator-cfnguard';
-import { LinuxBuildImage } from 'aws-cdk-lib/aws-codebuild';
-import { App, Stack } from 'aws-cdk-lib/core';
-import {
-  CodePipeline,
-  CodePipelineSource,
-  ShellStep,
-} from 'aws-cdk-lib/pipelines';
-import { AppStage } from './app';
+import { App, Environment, Stack, Tags } from 'aws-cdk-lib/core';
+import { CreatePost } from './components/create-post';
+import { Data } from './components/data';
+import { GetPost } from './components/get-post';
+import { Network } from './components/network';
+import { Api } from './constructs/api';
+import { Monitoring } from './constructs/monitoring';
 
 const app = new App({
   postCliContext: {
@@ -14,70 +12,68 @@ const app = new App({
   },
 });
 
-/**
- * Create my dev stage. This is the exact same construct that I use for
- * the pre-prod and prod environments so I can ensure that I don't have any big differences
- *
- * I set the account to CDK_DEFAULT_ACCOUNT so that anyone that deploys this stage can just
- * use whatever AWS account they are authorized for locally.
- *
- * cdk deploy 'DevStage/*'
- */
-new AppStage(app, 'DevStage', {
-  env: {
-    region: 'us-east-2',
-    account: process.env.CDK_DEFAULT_ACCOUNT, // my personal dev account
-  },
+Tags.of(app).add('owner', 'chall');
+
+const envName = process.env.ENVIRONMENT ?? 'dev';
+
+let region;
+switch (envName) {
+  case 'dev':
+    region = 'us-east-2';
+    break;
+  case 'stg':
+    region = 'us-east-1';
+    break;
+  default:
+    throw new Error(`unsupported environment: ${envName}`);
+}
+const env: Environment = {
+  account: '616138583583',
+  region,
+};
+
+// -------------------------------------------------------------------
+// ---------------------Monitoring Stack------------------------------
+// -------------------------------------------------------------------
+// This is separate from the other stacks to avoid circular dependencies
+const monitoringStack = new Stack(app, `MonitoringStack-${envName}`, { env });
+const monitor = new Monitoring(monitoringStack, 'Monitoring');
+
+// -------------------------------------------------------------------
+// -------------------------Data Stack-------------------------------
+// -------------------------------------------------------------------
+// Stack containing my stateful resources. Enabled extra protection
+const datastore = new Stack(app, `DataStack-${envName}`, {
+  terminationProtection: true,
+  env,
 });
 
-const pipelineStack = new Stack(app, 'BlogPost-PipelineStack', {
-  env: {
-    region: 'us-east-2',
-    account: '183533638597', // shared services account
-  },
+const table = new Data(datastore, 'PostsTable', { monitor });
+
+// -----------------------------------------------------------
+// --------------------App Stack------------------------------
+// -----------------------------------------------------------
+// Contains resources for my application. This includes the VPC, but could also
+// not include the VPC
+const appStack = new Stack(app, `AppStack-${envName}`, { env });
+const network = new Network(appStack, 'Network', {});
+
+// ------------Create Rest API-------------------
+const api = new Api(appStack, 'Api', { monitor, vpc: network.cluster.vpc });
+
+// ---------------------Create an ECS Service-----------------------
+new GetPost(appStack, 'GetPost', {
+  api,
+  cluster: network.cluster,
+  monitor,
+  table,
 });
 
-/**
- * Create a deployment pipeline in a shared services account
- */
-const pipeline = new CodePipeline(pipelineStack, 'DeliveryPipeline', {
-  synth: new ShellStep('synth', {
-    input: CodePipelineSource.connection('corymhall/cdk-example-app', 'main', {
-      connectionArn:
-        'arn:aws:codestar-connections:us-east-2:183533638597:connection/ca65d486-ca6e-41cb-aab2-645db37fdb2c',
-    }),
-    commands: ['yarn install --frozen-lockfile', 'npx cdk synth'],
-    primaryOutputDirectory: 'cdk.out',
-  }),
-  codeBuildDefaults: {
-    buildEnvironment: { buildImage: LinuxBuildImage.STANDARD_7_0 },
-  },
-  crossAccountKeys: true,
-  useChangeSets: false,
+// -------------------Create a Lambda Service-----------------------
+new CreatePost(appStack, 'CreatePost', {
+  api,
+  monitor,
+  table,
 });
-
-/**
- * Add a stage to the deployment pipeline for my pre-prod environment
- */
-pipeline.addStage(
-  new AppStage(app, 'PreProdStage', {
-    env: {
-      region: 'us-east-2',
-      account: '539334897376', // pre-prod account
-    },
-  }),
-);
-
-/**
- * Add a stage to the deployment pipeline for my pre-prod environment
- */
-pipeline.addStage(
-  new AppStage(app, 'ProdStage', {
-    env: {
-      region: 'us-east-2',
-      account: '202865745565', // prod account
-    },
-  }),
-);
 
 app.synth();

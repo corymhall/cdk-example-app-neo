@@ -163,7 +163,7 @@ export class EcsService extends Component {
 
     const df = new SourceCode(project, dockerfile);
     df.line(`# ${df.marker}`);
-    df.line('FROM node:18-alpine');
+    df.line('FROM --platform=linux/amd64 node:22-alpine');
     df.line();
     df.line('RUN apk --no-cache add curl');
     df.line();
