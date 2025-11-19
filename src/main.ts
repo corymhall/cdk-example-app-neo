@@ -4,6 +4,7 @@ import { Data } from './components/data';
 import { GetPost } from './components/get-post';
 import { Network } from './components/network';
 import { Api } from './constructs/api';
+import { Vpc } from 'aws-cdk-lib/aws-ec2';
 
 const app = new App({
   postCliContext: {
@@ -48,7 +49,10 @@ const table = new Data(datastore, 'PostsTable', {});
 // Contains resources for my application. This includes the VPC, but could also
 // not include the VPC
 const appStack = new Stack(app, `AppStack-${envName}`, { env });
-const network = new Network(appStack, 'Network', {});
+const vpc = Vpc.fromLookup(appStack, 'Vpc', {
+  vpcId: 'vpc-02c046362e72bd9be',
+});
+const network = new Network(appStack, 'Network', { vpc });
 
 // ------------Create Rest API-------------------
 const api = new Api(appStack, 'Api', { vpc: network.cluster.vpc });
