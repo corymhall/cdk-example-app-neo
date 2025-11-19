@@ -4,7 +4,6 @@ import { Data } from './components/data';
 import { GetPost } from './components/get-post';
 import { Network } from './components/network';
 import { Api } from './constructs/api';
-import { Monitoring } from './constructs/monitoring';
 
 const app = new App({
   postCliContext: {
@@ -33,16 +32,6 @@ const env: Environment = {
 };
 
 // -------------------------------------------------------------------
-// ---------------------Monitoring Stack------------------------------
-// -------------------------------------------------------------------
-// This is separate from the other stacks to avoid circular dependencies
-let monitor: Monitoring | undefined = undefined;
-if (envName === 'dev') {
-  const monitoringStack = new Stack(app, `MonitoringStack-${envName}`, { env });
-  monitor = new Monitoring(monitoringStack, 'Monitoring');
-}
-
-// -------------------------------------------------------------------
 // -------------------------Data Stack-------------------------------
 // -------------------------------------------------------------------
 // Stack containing my stateful resources. Enabled extra protection
@@ -51,7 +40,7 @@ const datastore = new Stack(app, `DataStack-${envName}`, {
   env,
 });
 
-const table = new Data(datastore, 'PostsTable', { monitor });
+const table = new Data(datastore, 'PostsTable', {});
 
 // -----------------------------------------------------------
 // --------------------App Stack------------------------------
@@ -62,20 +51,18 @@ const appStack = new Stack(app, `AppStack-${envName}`, { env });
 const network = new Network(appStack, 'Network', {});
 
 // ------------Create Rest API-------------------
-const api = new Api(appStack, 'Api', { monitor, vpc: network.cluster.vpc });
+const api = new Api(appStack, 'Api', { vpc: network.cluster.vpc });
 
 // ---------------------Create an ECS Service-----------------------
 new GetPost(appStack, 'GetPost', {
   api,
   cluster: network.cluster,
-  monitor,
   table,
 });
 
 // -------------------Create a Lambda Service-----------------------
 new CreatePost(appStack, 'CreatePost', {
   api,
-  monitor,
   table,
 });
 
